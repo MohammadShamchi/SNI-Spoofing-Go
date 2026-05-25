@@ -7,7 +7,7 @@ CGO_ENABLED := 0
 DIST ?= dist
 
 .PHONY: help all dist clean mod test build \
-	windows linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips
+	windows macos-amd64 macos-arm64 linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips
 
 # Default: show targets (run `make build` for local binary)
 .DEFAULT_GOAL := help
@@ -18,6 +18,8 @@ help:
 	@echo "  make build          Current GOOS/GOARCH -> ./sni-spoofing"
 	@echo "  make dist | all     All platforms -> $(DIST)/"
 	@echo "  make windows        Windows amd64 -> $(DIST)/sni-spoofing.exe"
+	@echo "  make macos-amd64    macOS targets -> $(DIST)/sni-spoofing-macos-*"
+	@echo "  make macos-arm64"
 	@echo "  make linux-amd64    Linux targets -> $(DIST)/sni-spoofing-linux-*"
 	@echo "  make linux-arm64"
 	@echo "  make linux-armv7    (GOARM=7)"
@@ -41,6 +43,16 @@ windows:
 	@mkdir -p $(DIST)
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=windows GOARCH=amd64 \
 		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing.exe .
+
+macos-amd64:
+	@mkdir -p $(DIST)
+	CGO_ENABLED=$(CGO_ENABLED) GOOS=darwin GOARCH=amd64 \
+		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing-macos-amd64 .
+
+macos-arm64:
+	@mkdir -p $(DIST)
+	CGO_ENABLED=$(CGO_ENABLED) GOOS=darwin GOARCH=arm64 \
+		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing-macos-arm64 .
 
 linux-amd64:
 	@mkdir -p $(DIST)
@@ -67,12 +79,13 @@ linux-mips:
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=linux GOARCH=mips GOMIPS=softfloat \
 		go build -ldflags "$(LDFLAGS)" -o $(DIST)/sni-spoofing-linux-mips .
 
-dist all: windows linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips
+dist all: windows macos-amd64 macos-arm64 linux-amd64 linux-arm64 linux-armv7 linux-mipsle linux-mips
 	@echo "Done. Binaries in $(DIST)/"
 	@ls -lh $(DIST)/
 
 clean:
 	rm -f sni-spoofing
-	rm -f $(DIST)/sni-spoofing.exe $(DIST)/sni-spoofing-linux-amd64 $(DIST)/sni-spoofing-linux-arm64 \
+	rm -f $(DIST)/sni-spoofing.exe $(DIST)/sni-spoofing-macos-amd64 $(DIST)/sni-spoofing-macos-arm64 \
+		$(DIST)/sni-spoofing-linux-amd64 $(DIST)/sni-spoofing-linux-arm64 \
 		$(DIST)/sni-spoofing-linux-armv7 $(DIST)/sni-spoofing-linux-mipsle $(DIST)/sni-spoofing-linux-mips
 	@-rmdir $(DIST) 2>/dev/null || true

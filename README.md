@@ -2,7 +2,7 @@
 
 A **Go implementation** of the [SNI-Spoofing](https://github.com/patterniha/SNI-Spoofing) DPI bypass tool, originally written in Python by [@patterniha](https://github.com/patterniha).
 
-Cross-platform: **Windows** with WinDivert and **Linux/OpenWrt** with nfqueue plus a raw socket.
+Cross-platform: **Windows** with WinDivert, **Linux/OpenWrt** with nfqueue plus a raw socket, and experimental **macOS** support with PF divert sockets.
 
 ## Credits & Acknowledgments
 
@@ -11,9 +11,9 @@ This project is a complete port of the original **[SNI-Spoofing](https://github.
 This Go version follows the original wrong-sequence fake ClientHello technique while adding:
 
 - Native concurrency with goroutines
-- Cross-compilation for Windows and Linux targets
+- Cross-compilation for Windows, Linux, and macOS targets
 - Single static binary; no Python interpreter or pip dependencies
-- Linux/OpenWrt support via nfqueue (the original is Windows-only)
+- Linux/OpenWrt support via nfqueue and experimental macOS support via PF divert sockets (the original is Windows-only)
 
 ## How it works
 
@@ -31,6 +31,7 @@ This tool acts as a local TCP proxy that:
 | ----------------- | ------------------- | -------------- | ------------------------------------------- |
 | **Windows**       | WinDivert driver    | WinDivert send | Run as Administrator; driver is embedded    |
 | **Linux/OpenWrt** | nfqueue (netfilter) | Raw socket     | `iptables`, `nfnetlink_queue` kernel module |
+| **macOS**         | PF divert socket    | PF reinjection | Experimental; run as root; PF must be available |
 
 ## Quick Start
 
@@ -46,6 +47,8 @@ make dist
 make linux-amd64
 make linux-arm64
 make windows
+make macos-arm64
+make macos-amd64
 ```
 
 The Windows binary embeds the WinDivert driver through the local `godivert` module. You do not need to ship `WinDivert.dll` or `WinDivert64.sys` beside `sni-spoofing.exe`.
@@ -60,6 +63,9 @@ Configuration can come from CLI flags or an INI file. If `-config` is not provid
 
 # Linux/OpenWrt (as root)
 sudo ./sni-spoofing-linux-amd64 -listen 127.0.0.1:40443 -connect 104.19.229.21:443 -fake-sni hcaptcha.com -utls firefox
+
+# macOS (experimental, as root)
+sudo ./sni-spoofing-macos-arm64 -listen 127.0.0.1:40443 -connect 104.19.229.21:443 -fake-sni hcaptcha.com -utls firefox
 ```
 
 Useful options:
